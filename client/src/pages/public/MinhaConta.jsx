@@ -10,7 +10,7 @@ import Button from '../../components/Button'
 
 import { ClienteAuthContext } from '../../contexts/ClienteAuthContext'
 import { getMinhasInscricoes, alterarSenhaLogado } from '../../api/clientes.services'
-import { formatDateTimeBR } from '../../utils/formatDate'
+import { formatDateBR, formatDateTimeBR } from '../../utils/formatDate'
 import { statusInscricaoClass } from '../../utils/statusInscricao'
 
 function statusLabel(status) {
@@ -165,7 +165,7 @@ export default function MinhaConta() {
                                 <div>
                                     <p className='font-semibold text-gray-dark'>{i.nomeCurso}</p>
                                     <p className='text-xs text-gray-text/60 mt-0.5'>
-                                        {i.dataCurso && `${i.dataCurso} · `}Assento {i.assento} · Inscrito em {formatDateTimeBR(i.dataInscricao)}
+                                        {i.dataCurso && `${formatDateBR(i.dataCurso)}${i.horaCurso ? ` às ${i.horaCurso}` : ''} · `}Assento {i.assento} · Inscrito em {formatDateTimeBR(i.dataInscricao)}
                                     </p>
                                 </div>
                                 <span className={`text-xs font-semibold px-2.5 py-1 rounded-full shrink-0 ${statusInscricaoClass(i.status)}`}>
