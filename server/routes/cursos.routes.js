@@ -59,7 +59,7 @@ const SELECT_CURSO = `
     c.criado_em AS "criadoEm",
     c.cancelado_em AS "canceladoEm",
     c.motivo_cancelamento AS "motivoCancelamento",
-    STRING_AGG(f.url, ',') AS fotos
+    STRING_AGG(f.url, ',' ORDER BY f.id DESC) AS fotos
   FROM cursos c
   LEFT JOIN culinaristas cu ON cu.id = c.culinarista_id
   LEFT JOIN public.branchs b ON b.id = c.filial_id
@@ -348,23 +348,34 @@ router.put('/:id', authenticate, requireCursosAccess, uploadCursos.array('fotos'
 
     logAudit({ entityType: 'curso', entityId: id, action: 'editar', details: nomeCurso || null, userHubId: req.user?.sub });
 
-    if (req.files && req.files.length > 0) {
-      const permitidos = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
-
-      for (const file of req.files) {
-        if (!permitidos.includes(file.mimetype)) {
-          console.warn(`Arquivo ignorado (tipo não permitido): ${file.originalname}`);
-          continue;
-        }
-
-        try {
+    // foto nova SUBSTITUI a arte do curso (o painel só tem uma por curso).
+    // Antes ela era somada às antigas: a página do curso juntava várias
+    // artes e podia abrir uma velha, com data/hora desatualizada
+    const permitidos = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
+    const novas = (req.files || []).filter(file => {
+      if (permitidos.includes(file.mimetype)) return true;
+      console.warn(`Arquivo ignorado (tipo não permitido): ${file.originalname}`);
+      return false;
+    });
+    if (novas.length > 0) {
+      try {
+        const { rows: antigas } = await pool.query(
+          `DELETE FROM fotos WHERE curso_id = $1 RETURNING url`,
+          [id]
+        );
+        for (const file of novas) {
           await pool.query(
             `INSERT INTO fotos (curso_id, url) VALUES ($1, $2)`,
             [id, `/uploads/cursos/${file.filename}`]
           );
-        } catch (err) {
-          console.error('Erro ao inserir foto:', err);
         }
+        antigas.forEach(foto => {
+          fs.unlink(path.join(__dirname, '..', foto.url), err => {
+            if (err) console.error('Erro ao apagar foto antiga:', foto.url, err.message);
+          });
+        });
+      } catch (err) {
+        console.error('Erro ao trocar foto do curso:', err);
       }
     }
 
