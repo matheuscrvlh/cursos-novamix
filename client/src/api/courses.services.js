@@ -114,3 +114,19 @@ export async function deleteCourse(cursoId) {
         return { ok: false, message: 'Erro de conexão. Tente novamente.' }
     }
 }
+
+// remove uma foto do curso (cursos normais e infantis usam a mesma rota)
+export async function deleteCourseFoto(cursoId, url) {
+    try {
+        const res = await fetch(`${URL}/cursos/${cursoId}/fotos?url=${encodeURIComponent(url)}`, {
+            method: 'DELETE',
+            credentials: 'include',
+        });
+        const data = await res.json().catch(() => ({}))
+        if (!res.ok) return { ok: false, message: data.error || data.message || 'Erro ao remover foto.' }
+        return { ok: true }
+    } catch (err) {
+        console.error('Erro ao remover foto do curso:', err);
+        return { ok: false, message: 'Erro de conexão. Tente novamente.' }
+    }
+}

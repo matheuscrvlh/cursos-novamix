@@ -9,6 +9,7 @@ import Tooltip from '../../components/admin/Tooltip';
 import ConfirmModal from '../../components/admin/ModalConfirm';
 import BotaoCancelarCurso, { SeloCancelado } from '../../components/admin/BotaoCancelarCurso';
 import FilterPills from '../../components/admin/FilterPills';
+import FotosDoCurso from '../../components/admin/FotosDoCurso';
 import AdminPage from '../../layouts/admin/AdminPage';
 
 import { DadosContext } from '../../contexts/DadosContext';
@@ -102,6 +103,7 @@ export default function CoursesAdmin() {
     const [cursoEditar, setCursoEditar] = useState(EDITAR_VAZIO);
     const [step, setStep]               = useState('close');
     const [previewImagemCurso, setPreviewImagemCurso] = useState(null);
+    const [fotosSalvas, setFotosSalvas] = useState([]);
     const [filtroStatus, setFiltroStatus] = useState('ativos');
     const [filtroLoja, setFiltroLoja]     = useState('todas');
     const [carregandoLista, setCarregandoLista]     = useState(null);
@@ -193,6 +195,7 @@ export default function CoursesAdmin() {
             ativo:       c.ativo,
         });
 
+        setFotosSalvas(c.fotos || []);
         if (c.fotos?.[0]) setPreviewImagemCurso(c.fotos[0]);
     }
 
@@ -237,6 +240,7 @@ export default function CoursesAdmin() {
     function closeModal() {
         setCursoEditar(EDITAR_VAZIO);
         setPreviewImagemCurso(null);
+        setFotosSalvas([]);
         setSubmittedEdit(false);
         setStep('close');
     }
@@ -637,6 +641,19 @@ export default function CoursesAdmin() {
                         />
                     </div>
                 </div>
+
+                <FotosDoCurso
+                    cursoId={cursoEditar.id}
+                    fotos={fotosSalvas}
+                    onChange={restantes => {
+                        setFotosSalvas(restantes);
+                        // se não escolheu foto nova, a prévia passa pra próxima salva
+                        if (!(cursoEditar.fotos instanceof File)) {
+                            setCursoEditar(prev => ({ ...prev, fotos: restantes[0] ?? null }));
+                            setPreviewImagemCurso(restantes[0] ?? null);
+                        }
+                    }}
+                />
 
                 <div className='grid grid-cols-1 md:grid-cols-2 gap-4 mb-6'>
 

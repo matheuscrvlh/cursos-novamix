@@ -282,6 +282,7 @@ export function DadosProvider({ children }) {
                 reativarCurso,
 
                 ativarModoAdmin,
+                refreshCourses,
             }}
         >
             {children}

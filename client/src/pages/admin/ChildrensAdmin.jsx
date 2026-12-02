@@ -2,6 +2,7 @@ import { useContext, useState } from 'react';
 import { Trash, Edit, Inbox, Loader2 } from 'lucide-react';
 
 import Input from '../../components/Input'
+import FotosDoCurso from '../../components/admin/FotosDoCurso';
 import CardDash from '../../components/admin/CardDash'
 import Button from '../../components/Button';
 import Modal from '../../components/public/Modal';
@@ -79,6 +80,7 @@ export default function ChildrensAdmin() {
     const [cursoEditar, setCursoEditar] = useState({});
     const [step, setStep] = useState('close');
     const [previewImagem, setPreviewImagem] = useState(null);
+    const [fotosSalvas, setFotosSalvas] = useState([]);
 
     const { confirm, ask, handleConfirm, handleCancel } = useConfirmAction();
     const { isAdmin } = useContext(AdminAuthContext);
@@ -127,6 +129,7 @@ export default function ChildrensAdmin() {
         if (!curso) return;
 
         setCursoEditar({ ...curso, valor: formatValorDisplay(curso.valor) });
+        setFotosSalvas(curso.fotos || []);
         setStep('edit');
 
         if (curso.fotos?.[0]) {
@@ -160,6 +163,7 @@ export default function ChildrensAdmin() {
     function closeModal() {
         setCursoEditar({});
         setPreviewImagem(null);
+        setFotosSalvas([]);
         setStep('close');
     }
 
@@ -438,6 +442,16 @@ export default function ChildrensAdmin() {
                         />
                     </div>
                 </div>
+
+                <FotosDoCurso
+                    cursoId={cursoEditar.id}
+                    fotos={fotosSalvas}
+                    onChange={restantes => {
+                        setFotosSalvas(restantes);
+                        // se não escolheu foto nova, a prévia passa pra próxima salva
+                        if (!(cursoEditar.fotos instanceof File)) setPreviewImagem(restantes[0] ?? null);
+                    }}
+                />
 
                 <div className='grid grid-cols-1 md:grid-cols-2 gap-4 mb-6'>
                     <div className='flex flex-col gap-1.5 md:col-span-2'>

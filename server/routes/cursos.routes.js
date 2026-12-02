@@ -483,6 +483,33 @@ router.post('/:id/reativar', authenticate, requireCursosAdmin, async (req, res) 
   }
 });
 
+// Remove uma foto do curso (o "x" na foto, no editar do painel). A foto vem
+// pela url que o próprio GET do curso devolve; o DELETE confere o curso_id
+// junto, então não dá pra apagar foto de outro curso nem arquivo fora da lista
+router.delete('/:id/fotos', authenticate, requireCursosAccess, async (req, res) => {
+  const { id } = req.params;
+  const { url } = req.query;
+  if (typeof url !== 'string' || !url.startsWith('/uploads/cursos/')) {
+    return res.status(400).json({ error: 'Foto inválida' });
+  }
+  try {
+    const { rows } = await pool.query(
+      `DELETE FROM fotos WHERE curso_id = $1 AND url = $2 RETURNING url`,
+      [id, url]
+    );
+    if (!rows.length) return res.status(404).json({ error: 'Foto não encontrada neste curso' });
+
+    fs.unlink(path.join(__dirname, '..', 'uploads', 'cursos', path.basename(url)), err => {
+      if (err) console.error('Erro ao apagar arquivo da foto:', url, err.message);
+    });
+    logAudit({ entityType: 'curso', entityId: id, action: 'remover_foto', details: path.basename(url), userHubId: req.user?.sub });
+    res.json({ ok: true });
+  } catch (err) {
+    console.error('Erro ao remover foto do curso:', err);
+    res.status(500).json({ error: 'Erro interno do servidor' });
+  }
+});
+
 router.delete('/:id', authenticate, requireCursosAdmin, async (req, res) => {
   const id = req.params.id;
 
