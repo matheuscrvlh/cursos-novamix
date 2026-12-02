@@ -277,7 +277,9 @@ export default function CoursePage() {
         )
     }
 
-    const fotos = Array.isArray(curso.fotos) ? curso.fotos : []
+    // cada curso tem uma foto só (a mais recente vem primeiro do servidor) —
+    // cursos antigos que acumularam artes repetidas mostram só a atual
+    const fotos = Array.isArray(curso.fotos) ? curso.fotos.slice(0, 1) : []
     const imagemAtual = fotos[fotoIdx] || null
     const encerrado = cursoEncerrado(curso)
     // cancelado: continua visível com o aviso até a data em que aconteceria, mas sem inscrição

@@ -29,7 +29,7 @@ export default function FotosDoCurso({ cursoId, fotos, onChange }) {
     return (
         <div className='mb-6'>
             <p className='text-xs font-semibold text-gray-text uppercase tracking-wider mb-2'>
-                Fotos salvas ({fotos.length})
+                {fotos.length > 1 ? `Fotos salvas (${fotos.length})` : 'Foto salva'}
             </p>
             <div className='flex flex-wrap gap-3'>
                 {fotos.map((url, i) => (
@@ -54,6 +54,11 @@ export default function FotosDoCurso({ cursoId, fotos, onChange }) {
                     </div>
                 ))}
             </div>
+            {fotos.length > 1 && (
+                <p className='text-xs text-orange-base mt-2'>
+                    O curso deve ter só uma foto. Remova as que sobraram — o site já mostra só a marcada "No site".
+                </p>
+            )}
             {erro && <p className='text-xs text-red-base mt-2'>{erro}</p>}
         </div>
     );

@@ -141,7 +141,9 @@ router.get('/:id', async (req, res) => {
   }
 });
 
-router.post('/', authenticate, requireCursosAccess, uploadCursos.array('fotos', 5), async (req, res) => {
+// regra: cada curso tem UMA foto (a arte do post). O envio aceita no máximo
+// 1 arquivo, e no editar a foto nova substitui a antiga
+router.post('/', authenticate, requireCursosAccess, uploadCursos.array('fotos', 1), async (req, res) => {
   const cursoId = uuidv4();
   const { culinaristaId, categoria, duracao, data, hora, loja, valor, ingredientes } = req.body
   let nomeCurso = req.body.nomeCurso
@@ -269,7 +271,7 @@ async function avisarRemarcacao(id, dataAntes, userHubId) {
   }
 }
 
-router.put('/:id', authenticate, requireCursosAccess, uploadCursos.array('fotos', 5), async (req, res) => {
+router.put('/:id', authenticate, requireCursosAccess, uploadCursos.array('fotos', 1), async (req, res) => {
   const id = req.params.id;
 
   // valor vazio/inválido não pode virar '' no banco (COALESCE só preserva o
